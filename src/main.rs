@@ -5,10 +5,14 @@
 mod console;
 mod lang_items;
 mod sbi;
+mod trap;
+mod batch;
+mod syscall;
 
 use core::arch::global_asm;
 
 global_asm!(include_str!("entry.asm"));
+global_asm!(include_str!("link_app.S"));
 fn clear_bss() {
     extern "C" {
         fn sbss();
@@ -44,5 +48,9 @@ pub fn rust_main() -> ! {
     );
     println!(".bss [{:#x}, {:#x})", sbss as *const () as usize, ebss as *const () as usize);
     println!("Hello, world!");
-    panic!("Shutdown machine!");
+
+    trap::init();
+    batch::init();
+    batch::run_next_app();
 }
+
