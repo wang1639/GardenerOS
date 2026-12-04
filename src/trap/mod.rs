@@ -12,7 +12,6 @@ use riscv::register::{
     stval,
 };
 use crate::syscall::syscall;
-use crate::batch::run_next_app;
 
 global_asm!(include_str!("trap.S"));
 
@@ -34,13 +33,13 @@ pub fn trap_handler(cx: &mut TrapContext) -> &mut TrapContext {
         }
         Trap::Exception(Exception::StoreFault) |
         Trap::Exception(Exception::StorePageFault) => {
-            println!("[kernel] PageFault in application, core dumped.");
-            run_next_app();
+            panic!("[kernel] PageFault in application, stval = {:#x}", stval);
         }
         Trap::Exception(Exception::IllegalInstruction) => {
-            println!("[kernel] IllegalInstruction in application, core dumped.");
-            run_next_app();
+            panic!("[kernel] IllegalInstruction in application, stval = {:#x}", stval);
         }
+        // 实验4协作调度，暂时忽略全部中断（ SupervisorTimer / External 等）
+        Trap::Interrupt(_) => {}
         _ => {
             panic!("Unsupported trap {:?}, stval = {:#x}!", scause.cause(), stval);
         }

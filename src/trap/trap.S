@@ -32,7 +32,6 @@ __alltraps:
 .endm
 
 __restore:
-    mv sp, a0
     ld t0, 32*8(sp)
     ld t1, 33*8(sp)
     ld t2, 2*8(sp)
@@ -49,4 +48,3 @@ __restore:
     addi sp, sp, 34*8
     csrrw sp, sscratch, sp
     sret
-
